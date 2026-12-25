@@ -1,0 +1,27 @@
+{
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cases": [
+    {
+      "characters": 1000000,
+      "chunks": 1000,
+      "median_seconds": 0.018880499992519617,
+      "peak_bytes": 1560805,
+      "digest": "18d0ec699ff8bad8b4c5e828e14c3803c97d591caa8901eb2e02b4634505158f"
+    },
+    {
+      "characters": 4000000,
+      "chunks": 4000,
+      "median_seconds": 0.07722310000099242,
+      "peak_bytes": 6439774,
+      "digest": "cdcacaa7c3fc346023db3e1b60246eea70bcc6573cce14174def732b88e6a9f8"
+    },
+    {
+      "characters": 8000000,
+      "chunks": 8000,
+      "median_seconds": 0.16147209983319044,
+      "peak_bytes": 12964318,
+      "digest": "9d18b6a6fa493f978728eb23041a0e2f640c33c03a4ccd288b8f83bb5253cea8"
+    }
+  ]
+}
