@@ -73,6 +73,11 @@ class TestDocumentCleaner:
         result = cleaner.run(documents=[])
         assert result == {"documents": []}
 
+    def test_remove_empty_lines_preserves_crlf_across_pages(self):
+        cleaner = DocumentCleaner(remove_extra_whitespaces=False)
+        doc = Document(content="  A  \r\n \r\nB\r\n\fC\r\n\r\nD\r\n")
+        assert cleaner.run(documents=[doc])["documents"][0].content == "  A  \r\nB\fC\r\nD"
+
     def test_remove_empty_lines(self):
         cleaner = DocumentCleaner(remove_extra_whitespaces=False)
         result = cleaner.run(

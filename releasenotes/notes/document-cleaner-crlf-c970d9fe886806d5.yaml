@@ -1,0 +1,4 @@
+---
+fixes:
+  - |
+    ``DocumentCleaner`` no longer leaves a trailing carriage return on pages when removing empty lines from CRLF text.
