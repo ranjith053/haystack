@@ -637,6 +637,13 @@ class TestDOCXToDocument:
                 "Berlin office",
                 id="smart tag and custom XML",
             ),
+            pytest.param(
+                '<w:r><w:t xml:space="preserve">Hello </w:t></w:r>'
+                '<w:dir w:val="rtl"><w:r><w:t>שלום</w:t></w:r></w:dir>'
+                '<w:bdo w:val="ltr"><w:r><w:t xml:space="preserve"> world</w:t></w:r></w:bdo>',
+                "Hello שלום world",
+                id="bidirectional inline runs",
+            ),
         ],
     )
     @pytest.mark.parametrize("link_format", ["none", "markdown"])

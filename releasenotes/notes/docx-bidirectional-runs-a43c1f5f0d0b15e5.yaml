@@ -1,0 +1,4 @@
+---
+fixes:
+  - |
+    ``DOCXToDocument`` now keeps text in bidirectional runs wrapped in ``w:dir`` or ``w:bdo``.
