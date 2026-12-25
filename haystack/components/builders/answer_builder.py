@@ -12,7 +12,8 @@ from haystack.dataclasses.chat_message import ChatMessage
 logger = logging.getLogger(__name__)
 
 DEFAULT_REFERENCE_PATTERN = r"\[(\d+)\]"
-EXPANDED_REFERENCE_PATTERN = r"\[(\d+(?:-\d+)?(?:,\d+(?:-\d+)?)*)\]"
+_REFERENCE_ITEM = r"\d+(?:[ \t]*-[ \t]*\d+)?"
+EXPANDED_REFERENCE_PATTERN = rf"\[({_REFERENCE_ITEM}(?:[ \t]*,[ \t]*{_REFERENCE_ITEM})*)\]"
 
 
 @component

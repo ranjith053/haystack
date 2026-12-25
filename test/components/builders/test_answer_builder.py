@@ -550,6 +550,12 @@ class TestAnswerBuilder:
         answer = builder.run(query="when?", replies=["[2024-01-15] Restarted [1]."], documents=docs)["answers"][0]
         assert [doc.content for doc in answer.documents] == ["log"]
 
+    def test_expanded_references_allow_spaces(self):
+        docs = [Document(content=str(i)) for i in range(1, 6)]
+        builder = AnswerBuilder(reference_pattern=r"\[(\d+)\]", expand_reference_ranges=True)
+        answer = builder.run(query="sources?", replies=["See [1, 3 - 4]."], documents=docs)["answers"][0]
+        assert [doc.content for doc in answer.documents] == ["1", "3", "4"]
+
     def test_run_ignores_invalid_reference_ranges(self):
         docs = [Document(content=f"doc {i}") for i in range(1, 5)]
         component = AnswerBuilder(
