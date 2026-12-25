@@ -37,7 +37,7 @@ _PLACEHOLDER_TAG = f"{{{_WORD_NS}}}showingPlcHdr"
 # A tracked deletion (`w:del`) and the old place of moved text (`w:moveFrom`) are not
 # shown, so they are left out.
 _RUN_CONTAINER_TAGS = frozenset(
-    f"{{{_WORD_NS}}}{name}" for name in ("ins", "moveTo", "smartTag", "customXml", "fldSimple")
+    f"{{{_WORD_NS}}}{name}" for name in ("ins", "moveTo", "smartTag", "customXml", "fldSimple", "dir", "bdo")
 )
 
 # A Markdown table row ends at a line break and its columns are separated by pipes, so
@@ -397,9 +397,9 @@ class DOCXToDocument:
         Lists the runs and hyperlinks a paragraph shows, in reading order.
 
         Unlike `Paragraph.iter_inner_content()`, this also enters tracked insertions, moved
-        text, smart tags, custom XML, simple fields and inline content controls. A content
-        control that still shows its placeholder prompt is skipped, as its text is not
-        part of the document.
+        text, smart tags, custom XML, simple fields, bidirectional runs and inline content
+        controls. A content control that still shows its placeholder prompt is skipped,
+        as its text is not part of the document.
 
         :param element: The `w:p` element, or a wrapper inside it.
         :param paragraph: The paragraph the runs belong to.

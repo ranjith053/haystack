@@ -1,0 +1,4 @@
+---
+fixes:
+  - |
+    ``AnswerBuilder`` now recognizes spaces around commas and hyphens in expanded citations such as ``[1, 3 - 4]``.

@@ -205,7 +205,10 @@ class DocumentCleaner:
         :returns: The text without empty lines.
         """
         pages = text.split("\f")
-        cleaned_pages = ["\n".join(line for line in page.split("\n") if line.strip()) for page in pages]
+        # Splitting on LF leaves the CR of a CRLF separator on the last retained line.
+        cleaned_pages = [
+            "\n".join(line for line in page.split("\n") if line.strip()).removesuffix("\r") for page in pages
+        ]
         return "\f".join(cleaned_pages)
 
     def _remove_extra_whitespaces(self, text: str) -> str:

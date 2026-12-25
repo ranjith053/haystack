@@ -277,9 +277,13 @@ class TestSuperComponent:
 
         serialized = wrapper.to_dict()
         serialized["init_parameters"]["is_pipeline_async"] = True
+        original_pipeline = serialized["init_parameters"]["pipeline"]
 
         deserialized = SuperComponent.from_dict(serialized)
         assert isinstance(deserialized.pipeline, Pipeline)
+        assert serialized["init_parameters"]["pipeline"] is original_pipeline
+        assert serialized["init_parameters"]["is_pipeline_async"] is True
+        assert isinstance(SuperComponent.from_dict(serialized).pipeline, Pipeline)
 
     def test_subclass_serialization(self, rag_pipeline):
         super_comp = SuperComponent(rag_pipeline)

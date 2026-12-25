@@ -1,0 +1,4 @@
+---
+fixes:
+  - |
+    ``AnswerBuilder`` now ignores bracketed dates such as ``[2024-01-15]`` when expanding default citation ranges.

@@ -1,0 +1,4 @@
+---
+fixes:
+  - |
+    ``SuperComponent.from_dict`` now leaves the input dictionary intact so it can be reused.
