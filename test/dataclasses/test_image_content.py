@@ -174,6 +174,11 @@ def test_image_content_from_file_path_pdf_unsupported(test_files_path, caplog):
     assert "PDF" in caplog.text
 
 
+def test_image_content_from_file_path_rejects_pdf_without_resizing(test_files_path):
+    with pytest.raises(ValueError, match="PDF files are not supported.*PDFToImageContent"):
+        ImageContent.from_file_path(file_path=test_files_path / "pdf" / "sample_pdf_1.pdf")
+
+
 def test_image_content_from_file_path_non_existing(test_files_path, caplog):
     caplog.set_level(logging.WARNING)
 

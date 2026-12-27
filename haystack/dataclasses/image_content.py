@@ -205,6 +205,8 @@ class ImageContent:
         result = converter.run(sources=[file_path], meta=[meta] if meta else None)
         if not result["image_contents"]:
             raise ValueError(f"Could not convert {file_path} to an image. See the logged warning for details.")
+        if result["image_contents"][0].mime_type == "application/pdf":
+            raise ValueError("PDF files are not supported. For PDF conversion, use the `PDFToImageContent` component.")
         return result["image_contents"][0]
 
     @classmethod

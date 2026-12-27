@@ -1,0 +1,4 @@
+fixes:
+  - |
+    ``ImageContent.from_file_path`` now rejects PDF files even when resizing is disabled,
+    matching its documented image-only contract. Use ``PDFToImageContent`` to rasterize PDFs.
