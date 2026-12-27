@@ -19,6 +19,7 @@ with LazyImport("Run 'pip install pypdfium2'") as pypdfium2_import:
 
 with LazyImport("Run 'pip install pillow'") as pillow_import:
     from PIL import Image as PILImage
+    from PIL import ImageOps
     from PIL.Image import Image
     from PIL.ImageFile import ImageFile
 
@@ -65,11 +66,14 @@ def _encode_image_to_base64(bytestream: ByteStream, size: tuple[int, int] | None
     # NOTE: We prefer the format returned by PIL
     inferred_mime_type = image.get_format_mimetype() or bytestream.mime_type
 
+    # Resaving drops EXIF metadata, so apply its display orientation before resizing.
+    oriented_image = ImageOps.exif_transpose(image)
+
     # Downsize the image in place
     if size is not None:
         # Set reducing_gap=None to disable multi-step shrink; better quality.
         # https://pillow.readthedocs.io/en/latest/reference/Image.html#PIL.Image.Image.thumbnail
-        image.thumbnail(size=size, reducing_gap=None)
+        oriented_image.thumbnail(size=size, reducing_gap=None)
 
     # Convert the image to base64 string
     if not inferred_mime_type:
@@ -78,7 +82,7 @@ def _encode_image_to_base64(bytestream: ByteStream, size: tuple[int, int] | None
             "Consider providing a mime_type parameter."
         )
         inferred_mime_type = "image/jpeg"
-    return inferred_mime_type, _encode_pil_image_to_base64(image=image, mime_type=inferred_mime_type)
+    return inferred_mime_type, _encode_pil_image_to_base64(image=oriented_image, mime_type=inferred_mime_type)
 
 
 def _encode_pil_image_to_base64(image: Union["Image", "ImageFile"], mime_type: str = "image/jpeg") -> str:

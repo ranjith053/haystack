@@ -26,6 +26,27 @@ from haystack.components.converters.utils import get_bytestream_from_source
 from haystack.dataclasses import ByteStream, Document
 
 
+@pytest.mark.parametrize("orientation", [2, 3, 4, 5, 6, 7, 8])
+def test_resize_preserves_exif_display_orientation(orientation):
+    original = Image.new("RGB", (80, 40), "red")
+    original.paste("blue", (40, 0, 80, 40))
+    exif = original.getexif()
+    exif[274] = orientation
+    buffer = io.BytesIO()
+    original.save(buffer, format="JPEG", exif=exif)
+    _, encoded = _encode_image_to_base64(
+        bytestream=ByteStream(data=buffer.getvalue(), mime_type="image/jpeg"), size=(40, 40)
+    )
+    with Image.open(io.BytesIO(base64.b64decode(encoded))) as result:
+        assert result.size == ((20, 40) if orientation >= 5 else (40, 20))
+        assert result.getexif().get(274, 1) == 1
+        red, _, blue = result.getpixel((result.width // 4, result.height // 4))
+        if orientation in (2, 3, 7, 8):
+            assert blue > 200 and red < 40
+        else:
+            assert red > 200 and blue < 40
+
+
 class TestToBase64Jpeg:
     def test_to_base64_jpeg(self) -> None:
         image_array = np.array(

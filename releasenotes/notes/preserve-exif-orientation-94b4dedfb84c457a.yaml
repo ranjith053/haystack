@@ -1,0 +1,4 @@
+fixes:
+  - |
+    Image resizing now applies EXIF orientation before encoding, so portrait and mirrored
+    photographs retain their displayed orientation when used in image content.
