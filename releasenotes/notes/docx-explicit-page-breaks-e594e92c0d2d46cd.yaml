@@ -1,0 +1,5 @@
+fixes:
+  - |
+    ``DOCXToDocument`` now preserves explicit page breaks in documents without rendered
+    pagination markers. Programmatically generated DOCX files no longer join words across
+    pages, and ``DocumentSplitter(split_by="page")`` can split those pages.

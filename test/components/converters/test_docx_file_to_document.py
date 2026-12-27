@@ -12,13 +12,44 @@ from pathlib import Path
 
 import docx
 import pytest
+from docx.enum.text import WD_BREAK
 from docx.opc.constants import RELATIONSHIP_TYPE
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import qn
 
 from haystack import Document, Pipeline
 from haystack.components.converters.docx import DOCXLinkFormat, DOCXMetadata, DOCXTableFormat, DOCXToDocument
+from haystack.components.preprocessors import DocumentSplitter
 from haystack.dataclasses import ByteStream
+
+
+@pytest.mark.parametrize("link_format", ["none", "plain", "markdown"])
+def test_explicit_page_breaks_preserve_page_splitting(link_format):
+    source = docx.Document()
+    run = source.add_paragraph().add_run("Page one")
+    run.add_break(WD_BREAK.PAGE)
+    run.add_text("Page two")
+    run.add_break(WD_BREAK.PAGE)
+    run.add_text("Page three")
+    buffer = io.BytesIO()
+    source.save(buffer)
+    documents = DOCXToDocument(link_format=link_format).run(sources=[ByteStream(data=buffer.getvalue())])["documents"]
+    assert documents[0].content == "Page one\fPage two\fPage three"
+    pages = DocumentSplitter(split_by="page", split_length=1).run(documents=documents)["documents"]
+    assert len(pages) == 3
+    assert [page.meta["page_number"] for page in pages] == [1, 2, 3]
+
+
+def test_explicit_and_rendered_page_break_are_not_counted_twice():
+    source = docx.Document()
+    run = source.add_paragraph().add_run("Page one")
+    run.add_break(WD_BREAK.PAGE)
+    run._r.append(OxmlElement("w:lastRenderedPageBreak"))
+    run.add_text("Page two")
+    buffer = io.BytesIO()
+    source.save(buffer)
+    documents = DOCXToDocument().run(sources=[ByteStream(data=buffer.getvalue())])["documents"]
+    assert documents[0].content == "Page one\fPage two"
 
 
 @pytest.fixture

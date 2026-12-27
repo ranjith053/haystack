@@ -262,6 +262,9 @@ class DOCXToDocument:
         :returns: List of strings (paragraph texts and table representations) with page breaks added as '\f' characters.
         """
         elements = []
+        # Word can record the rendered counterpart of an explicit break in the next
+        # paragraph. Prefer that pagination when available rather than counting both.
+        include_explicit_breaks = not document.element.body.xpath(".//w:lastRenderedPageBreak")
         for element in self._block_elements(document.element.body):
             if isinstance(element, _Comment):
                 continue
@@ -270,7 +273,9 @@ class DOCXToDocument:
                 if paragraph.contains_page_break:
                     para_text = self._process_paragraph_with_page_breaks(paragraph)
                 else:
-                    para_text = self._process_links_in_paragraph(paragraph)
+                    para_text = self._process_links_in_paragraph(
+                        paragraph, include_explicit_breaks=include_explicit_breaks
+                    )
                 elements.append(para_text)
                 elements.extend(self._extract_text_boxes(element, document))
             elif element.tag.endswith("tbl"):
@@ -346,39 +351,57 @@ class DOCXToDocument:
             # Can only extract text from first paragraph page break, unfortunately
             if pb_index == 0:
                 if page_break.preceding_paragraph_fragment:
-                    para_text += self._process_links_in_paragraph(page_break.preceding_paragraph_fragment)
+                    para_text += self._process_links_in_paragraph(
+                        page_break.preceding_paragraph_fragment, include_explicit_breaks=False
+                    )
                 para_text += "\f"
                 if page_break.following_paragraph_fragment:
                     # following_paragraph_fragment contains all text for remainder of paragraph.
                     # However, if the remainder of the paragraph spans multiple page breaks, it won't include
                     # those later page breaks so we have to add them at end of text in the `else` block below.
                     # This is not ideal, but this case should be very rare and this is likely good enough.
-                    para_text += self._process_links_in_paragraph(page_break.following_paragraph_fragment)
+                    para_text += self._process_links_in_paragraph(
+                        page_break.following_paragraph_fragment, include_explicit_breaks=False
+                    )
             else:
                 para_text += "\f"
         return para_text
 
-    def _process_links_in_paragraph(self, paragraph: "Paragraph") -> str:
+    def _process_links_in_paragraph(self, paragraph: "Paragraph", *, include_explicit_breaks: bool = True) -> str:
         """
         Processes links in a paragraph and formats them according to the specified link format.
 
         :param paragraph: The DOCX paragraph to process.
+        :param include_explicit_breaks: Preserve explicit page breaks when rendered pagination is not available.
         :returns: A string with links formatted according to the specified format.
         """
         text = ""
         for content in self._inline_content(paragraph._p, paragraph):
+            runs = [content] if isinstance(content, Run) else content.runs
+            content_text = "".join(
+                self._run_text_with_page_breaks(run) if include_explicit_breaks else run.text for run in runs
+            )
             if isinstance(content, Run) or self.link_format == DOCXLinkFormat.NONE:
-                text += content.text
+                text += content_text
             else:
                 # Use `.url` instead of `.address` so a URL fragment stored
                 # separately by Word (in `w:anchor`) is not dropped.
                 if self.link_format == DOCXLinkFormat.MARKDOWN:
-                    formatted_link = f"[{content.text}]({content.url})"
+                    formatted_link = f"[{content_text}]({content.url})"
                 else:  # PLAIN format
-                    formatted_link = f"{content.text} ({content.url})"
+                    formatted_link = f"{content_text} ({content.url})"
                 text += formatted_link
 
         return text
+
+    @staticmethod
+    def _run_text_with_page_breaks(run: "Run") -> str:
+        # Match python-docx's Run.text conversion, except that an explicit page break
+        # must not disappear and join the words on its two sides.
+        return "".join(
+            "\f" if child.tag == f"{{{_WORD_NS}}}br" and child.get(f"{{{_WORD_NS}}}type") == "page" else str(child)
+            for child in run._r.xpath("w:br | w:cr | w:noBreakHyphen | w:ptab | w:t | w:tab")
+        )
 
     @staticmethod
     def _shows_placeholder(content_control: Any) -> bool:
