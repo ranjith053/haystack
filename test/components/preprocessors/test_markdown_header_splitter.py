@@ -30,6 +30,20 @@ def test_standalone_cr_in_markdown_sections(ending, keep_headers):
     assert [doc.content for doc in docs] == (sections if keep_headers else [ending[-1] + body, "\rSetup"])
 
 
+@pytest.mark.parametrize("heading", ["#", "# ", "#\t", "###", "### "])
+@pytest.mark.parametrize("ending", ["\n", "\r\n", "\r"])
+@pytest.mark.parametrize("keep_headers", [True, False])
+def test_empty_atx_heading_starts_a_section(heading, ending, keep_headers):
+    text = f"# Main{ending}First body{ending}{heading}{ending}Second body"
+    documents = MarkdownHeaderSplitter(keep_headers=keep_headers).run(documents=[Document(content=text)])["documents"]
+    assert len(documents) == 2
+    assert documents[1].meta["header"] == ""
+    assert documents[1].meta["parent_headers"] == (["Main"] if heading.startswith("###") else [])
+    assert "Second body" in documents[1].content
+    if keep_headers:
+        assert "".join(document.content for document in documents) == text
+
+
 # Fixtures
 @pytest.fixture
 def sample_text():

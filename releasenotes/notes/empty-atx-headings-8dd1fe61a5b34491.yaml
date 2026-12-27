@@ -1,0 +1,4 @@
+fixes:
+  - |
+    ``MarkdownHeaderSplitter`` now recognizes empty ATX headings such as ``#`` and ``## ``.
+    Their following content forms a new section instead of inheriting the preceding heading.
