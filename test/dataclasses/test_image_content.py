@@ -199,6 +199,17 @@ def test_image_content_from_url(test_files_path):
     assert image_content.meta == {"test": "test", "url": "https://example.com/apple.jpg", "content_type": "image/jpeg"}
 
 
+@pytest.mark.parametrize("data,size", [(b"", None), (b"not a JPEG", (100, 100))])
+def test_image_content_from_url_failed_conversion(data, size):
+    url = "https://example.com/empty.jpg"
+    response = httpx.Response(
+        200, content=data, headers={"Content-Type": "image/jpeg"}, request=httpx.Request("GET", url)
+    )
+    with patch("haystack.components.fetchers.link_content.httpx.Client.get", return_value=response):
+        with pytest.raises(ValueError, match="Could not convert .*empty.jpg to an image"):
+            ImageContent.from_url(url=url, size=size, retry_attempts=0)
+
+
 def test_image_content_from_url_bad_request():
     with patch("haystack.components.fetchers.link_content.httpx.Client.get") as mock_get:
         mock_get.side_effect = httpx.HTTPStatusError("403 Client Error", request=Mock(), response=Mock())

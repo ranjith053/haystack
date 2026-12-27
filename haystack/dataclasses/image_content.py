@@ -264,4 +264,6 @@ class ImageContent:
 
         converter = ImageFileToImageContent(size=size, detail=detail)
         result = converter.run(sources=[bytestream], meta=[meta] if meta else None)
+        if not result["image_contents"]:
+            raise ValueError(f"Could not convert {url} to an image. See the logged warning for details.")
         return result["image_contents"][0]

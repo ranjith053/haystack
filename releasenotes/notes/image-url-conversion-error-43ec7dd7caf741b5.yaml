@@ -1,0 +1,4 @@
+fixes:
+  - |
+    ``ImageContent.from_url`` now raises a descriptive ``ValueError`` rather than
+    ``IndexError`` when a downloaded image is empty or cannot be converted.
